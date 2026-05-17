@@ -1,0 +1,40 @@
+{
+    "kategori": "Otomotiv",
+    "firma_adi": "Hyundai",
+    "firma_url": "https://www.boykot.co/d/hyundai",
+    "gorsel_url": "https://pbs.twimg.com/profile_images/821433960639008768/_M06NaeP_400x400.jpg",
+    "kisa_aciklama": "Aynı zamanda ağır makineler de üreten Koreli otomobil üreticisi.",
+    "neden": "Hyundai ağır makineleri, Kudüs'teki Filistin mahallelerinin yıkılmasında kullanıldı ve bu mahallelere İsrail işgalinden ticari olarak fayda sağlandı."
+  },
+  {
+    "kategori": "Otomotiv",
+    "firma_adi": "Volkswagen",
+    "firma_url": "https://www.boykot.co/d/volkswagen",
+    "gorsel_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-AQiYRQbz4r7ho4RmdNvqy06j0ao0GpF1n-XRpBkYsrLFhIV7IBbPBtdYQnyQobJf6jo&usqp=CAU",
+    "kisa_aciklama": "",
+    "neden": "17 ekim 2023’te aralarında Volkswagen’in de aralarında bulunduğu 100’den fazla Alman şirketi, İsrailli işgalcilerle topraklarını savunan Filistin vatandaşlarının temsilcisi Hamas arasındaki savaşta Hamas’ın direnişini terörist saldırı olarak nitelendiren markalar arasında. Bu süreçte Yahudi karşıtlığına karşı ortak bir kampanyayla Axel Springer medyasında yer aldı."
+  },
+  {
+    "kategori": "Otomotiv",
+    "firma_adi": "Mercedes-Benz",
+    "firma_url": "https://www.boykot.co/d/mercedes-benz",
+    "gorsel_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Mercedes_benz_logo1989.png/800px-Mercedes_benz_logo1989.png",
+    "kisa_aciklama": "Alman otomobil üreticisi",
+    "neden": "Mercedes Benz, dünyanın herhangi bir şehrinde böyle bir merkez açabilecekken, bağlantılı otomobil teknolojisini geliştirmek için Tel Aviv'de bir teknoloji merkezi açtı.\n\nAlman otomobil üreticisi, Kasım ayında 112 Arocs kamyonunun İsrail ordusuna teslimatını hızlandırdı ve İsrail ordusu bu kamyonları Merkava tanklarının yanı sıra diğer ağır zırhlı araçları ve buldozerleri taşımak için kullandı. İsrail ordusu, 2022 yılında tank taşıyıcılarının ana tedarikçisi olarak Mercedes'i seçti ve ihtiyaçlarına göre özelleştirilmiş toplam 460 kamyon sipariş etti.\n\nkaynak İbranice: https://www.israeldefense.co.il/node/60408 - Türkçe diline çevirerek bakabilrsiniz."
+  },
+  {
+    "kategori": "Otomotiv",
+    "firma_adi": "Bmw",
+    "firma_url": "https://www.boykot.co/d/bmw",
+    "gorsel_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/BMW_logo_%28gray%29.svg/640px-BMW_logo_%28gray%29.svg.png",
+    "kisa_aciklama": "",
+    "neden": "17 ekim 2023’te aralarında BMW’nin de bulunduğu 100’den fazla Alman şirketi, İsrailli işgalcilerle topraklarını savunan Filistin vatandaşlarının temsilcisi Hamas arasındaki savaşta Hamas’ın direnişini terörist saldırı olarak nitelendiren markalar arasında. Bu süreçte Yahudi karşıtlığına karşı ortak bir kampanyayla Axel Springer medyasında yer aldı. BMW; Yahudi Jerusalem Foundation (Kudüs Vakfı) Tarafından ödül almakta olup çeşitli yahudi vakiflarını desteklemekte ve siyonist düşünceyi destekler nitelikte açıklamalarda bulunmaktadır."
+  },
+  {
+    "kategori": "Otomotiv",
+    "firma_adi": "Tesla",
+    "firma_url": "https://www.boykot.co/d/tesla",
+    "gorsel_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Motors.svg/372px-Tesla_Motors.svg.png",
+    "kisa_aciklama": "",
+    "neden": "Tesla şirketi, saldırı sonrası İsrail’deki bütün arabalarının şarj istasyonlarını ücretsiz hale getirmiş, açıkça desteğini göstermiştir."
+  },
