@@ -1,5 +1,5 @@
-name: frontend
-description: Conscious Finance - Bilinçli Kişisel Finans Uygulaması
+name: leruze
+description: Leruze - Conscious Personal Finance App
 
 publish_to: 'none'
 
@@ -30,3 +30,4 @@ flutter:
 
   assets:
     - assets/data/boykot_firmalar.json
+    - assets/data/boykot_dedektif.json
