@@ -24,6 +24,8 @@ dependencies:
   firebase_core: ^4.9.0
   firebase_auth: ^6.0.0
   cloud_firestore: ^6.4.1
+  google_fonts: ^8.1.0
+  lottie: ^3.3.3
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +41,10 @@ flutter:
     - assets/images/logo.jpeg
     - assets/images/512.png
     - .env
+    - assets/lottie/wallet.json
+    - assets/lottie/1.json
+    - assets/lottie/happy.json
+    - assets/lottie/money.json
 
 flutter_launcher_icons:
   android: "launcher_icon"

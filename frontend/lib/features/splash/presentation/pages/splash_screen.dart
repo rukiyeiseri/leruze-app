@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leruze/app.dart';
 import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/auth/login_page.dart';
+import 'package:leruze/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:leruze/features/profile/data/profile_service.dart';
 import 'package:leruze/features/profile/user_profile_form_page.dart';
 import '../../../../core/themes/app_theme.dart';
@@ -48,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen>
       final hasProfile = await ProfileService.profileExists();
       destination = hasProfile ? const MainApp() : const UserProfileFormPage();
     } else {
-      destination = const LoginPage();
+      destination = const OnboardingPage();
     }
 
     if (!mounted) return;
