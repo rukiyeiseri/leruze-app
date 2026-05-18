@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leruze/features/auth/login_page.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../boykot/logic/boycott_cubit.dart';
 import '../../../boykot/logic/boycott_state.dart';
 import '../../../harcama/logic/expense_cubit.dart';
-import '../../../../app.dart';
+
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -39,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen>
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const MainApp(),
+          pageBuilder: (_, __, ___) => const LoginPage(),
           transitionsBuilder: (_, anim, __, child) =>
               FadeTransition(opacity: anim, child: child),
           transitionDuration: const Duration(milliseconds: 400),
