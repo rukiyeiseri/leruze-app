@@ -23,10 +23,7 @@ class BoycottListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => BoycottDedektifCubit()..loadBrands(),
-      child: const _BoycottListView(),
-    );
+    return const _BoycottListView();
   }
 }
 

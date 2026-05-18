@@ -1,31 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../../core/themes/app_theme.dart';
 
 class GoalForm extends StatelessWidget {
   final TextEditingController ctrl;
-  final TextEditingController incomeCtrl;
-  /// Hedef harcama — profil sayfasından geldiyse baştan dolu olur.
-  final TextEditingController targetExpensesCtrl;
   final String selected;
-  final List<(IconData, String)> goals;
+  final List<(String, String)> goals;
   final ValueChanged<String> onSelect;
   final VoidCallback onSubmit;
-  /// ExpenseCubit'ten gelen bu ayki gerçek harcama.
   final double actualMonthlyExpenses;
-  /// Profil verisi yüklenip yüklenmediği.
+  final double monthlyIncome;
+  final double targetExpenses;
   final bool profileLoaded;
 
   const GoalForm({
     super.key,
     required this.ctrl,
-    required this.incomeCtrl,
-    required this.targetExpensesCtrl,
     required this.selected,
     required this.goals,
     required this.onSelect,
     required this.onSubmit,
     required this.actualMonthlyExpenses,
+    required this.monthlyIncome,
+    required this.targetExpenses,
     this.profileLoaded = false,
   });
 
@@ -52,11 +48,7 @@ class GoalForm extends StatelessWidget {
           Text('Kategori Seçin',
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
-          _CategoryGrid(
-            goals: goals,
-            selected: selected,
-            onSelect: onSelect,
-          ),
+          _CategoryGrid(goals: goals, selected: selected, onSelect: onSelect),
           const SizedBox(height: 20),
           _SectionDivider(),
           const SizedBox(height: 16),
@@ -85,12 +77,51 @@ class GoalForm extends StatelessWidget {
                               fontWeight: FontWeight.w600)),
                     ],
                   ),
+                )
+              else
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.boycottRedLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.info_outline_rounded,
+                          size: 12, color: AppColors.boycottRed),
+                      SizedBox(width: 4),
+                      Text('Profil bulunamadı',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.boycottRed,
+                              fontWeight: FontWeight.w600)),
+                    ],
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-
-          // Gerçek harcama — uygulamadan otomatik geliyor
+          _InfoChip(
+            icon: Icons.payments_outlined,
+            label: 'Aylık Net Gelir',
+            value: monthlyIncome > 0
+                ? '${monthlyIncome.toStringAsFixed(0)} ₺'
+                : '—',
+            color: monthlyIncome > 0 ? AppColors.accent : AppColors.hint,
+            bgColor: AppColors.accentLight,
+          ),
+          const SizedBox(height: 8),
+          _InfoChip(
+            icon: Icons.flag_outlined,
+            label: 'Hedef Aylık Harcama',
+            value: targetExpenses > 0
+                ? '${targetExpenses.toStringAsFixed(0)} ₺'
+                : '—',
+            color: targetExpenses > 0 ? AppColors.accent : AppColors.hint,
+            bgColor: AppColors.accentLight,
+          ),
+          const SizedBox(height: 8),
           _InfoChip(
             icon: Icons.receipt_long_outlined,
             label: 'Bu Ayki Gerçek Harcama',
@@ -99,21 +130,6 @@ class GoalForm extends StatelessWidget {
                 ? AppColors.hint
                 : AppColors.accent,
             bgColor: AppColors.accentLight,
-          ),
-          const SizedBox(height: 10),
-
-          _MoneyField(
-            controller: incomeCtrl,
-            label: 'Aylık Net Gelir',
-            hint: 'Örn: 50000',
-            icon: Icons.trending_up_rounded,
-          ),
-          const SizedBox(height: 10),
-          _MoneyField(
-            controller: targetExpensesCtrl,
-            label: 'Hedef Aylık Harcama',
-            hint: 'Kayıt sırasında belirlenen tutar',
-            icon: Icons.flag_outlined,
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -131,7 +147,7 @@ class GoalForm extends StatelessWidget {
 }
 
 class _CategoryGrid extends StatelessWidget {
-  final List<(IconData, String)> goals;
+  final List<(String, String)> goals;
   final String selected;
   final ValueChanged<String> onSelect;
 
@@ -147,14 +163,14 @@ class _CategoryGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount: 4,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: 1.05,
+        childAspectRatio: 1.1,
       ),
       itemCount: goals.length,
       itemBuilder: (_, i) {
-        final (icon, label) = goals[i];
+        final (emoji, label) = goals[i];
         final isSelected = selected == label;
         return GestureDetector(
           onTap: () => onSelect(label),
@@ -168,17 +184,18 @@ class _CategoryGrid extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon,
-                    size: 22,
-                    color: isSelected ? AppColors.surface : AppColors.primary),
-                const SizedBox(height: 6),
+                Text(emoji, style: const TextStyle(fontSize: 22)),
+                const SizedBox(height: 4),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: isSelected ? AppColors.surface : AppColors.secondary,
                   ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -227,58 +244,15 @@ class _InfoChip extends StatelessWidget {
           Expanded(
             child: Text(label,
                 style: const TextStyle(
-                    fontSize: 13, color: AppColors.secondary)),
+                    fontSize: 14, color: AppColors.secondary)),
           ),
           Text(value,
               style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary)),
         ],
       ),
-    );
-  }
-}
-
-class _MoneyField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final String hint;
-  final IconData icon;
-
-  const _MoneyField({
-    required this.controller,
-    required this.label,
-    required this.hint,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.secondary)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
-          ],
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon, size: 18, color: AppColors.hint),
-            suffixText: '₺',
-            suffixStyle: const TextStyle(
-                color: AppColors.secondary, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
     );
   }
 }

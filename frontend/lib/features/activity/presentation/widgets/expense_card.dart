@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/utils/sustainability_calc.dart';
+import '../../../harcama/data/model/expense_analysis.dart';
 import '../../../harcama/data/model/expense_model.dart';
 
 class ExpenseCard extends StatelessWidget {
   final Expense expense;
+  final ExpenseAnalysis? analysis;
   final bool isAnalyzing;
   final bool isAnalyzed;
   final bool hasAnalysisError;
@@ -16,6 +18,7 @@ class ExpenseCard extends StatelessWidget {
     super.key,
     required this.expense,
     required this.onAnalyze,
+    this.analysis,
     this.isAnalyzing = false,
     this.isAnalyzed = false,
     this.hasAnalysisError = false,
@@ -25,9 +28,6 @@ class ExpenseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = NumberFormat('#,##0.00', 'tr_TR');
     final dateFmt = DateFormat('d MMMM • ', 'tr_TR');
-    final water = SustainabilityCalc.formatWater(expense.waterFootprint);
-    final carbon = SustainabilityCalc.formatCarbon(expense.carbon);
-    final land = SustainabilityCalc.formatLand(expense.landUse);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -38,6 +38,7 @@ class ExpenseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ─────────────────────────────────────────────────────────
           Row(
             children: [
               _BrandLogo(expense: expense),
@@ -69,7 +70,7 @@ class ExpenseCard extends StatelessWidget {
                               'BOYKOT',
                               style: TextStyle(
                                 color: AppColors.surface,
-                                fontSize: 9,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.3,
                               ),
@@ -80,7 +81,7 @@ class ExpenseCard extends StatelessWidget {
                           const Padding(
                             padding: EdgeInsets.only(left: 4),
                             child: Icon(Icons.check_circle_rounded,
-                                size: 15, color: AppColors.ecoGreen),
+                                size: 16, color: AppColors.ecoGreen),
                           ),
                       ],
                     ),
@@ -96,41 +97,51 @@ class ExpenseCard extends StatelessWidget {
               Text(
                 '₺${fmt.format(expense.amount)}',
                 style: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w700),
+                    fontSize: 18, fontWeight: FontWeight.w700),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              _MetricBox(
-                  label: 'SU AYAK İZİ',
-                  value: water,
-                  good: expense.waterFootprint < 500),
-              const SizedBox(width: 8),
-              _MetricBox(
-                  label: 'KARBON',
-                  value: carbon,
-                  good: expense.carbon < 5),
-              const SizedBox(width: 8),
-              _MetricBox(
-                  label: 'ARAZİ', value: land, good: expense.landUse < 5),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (hasAnalysisError)
+
+          // ── Eco metrics ────────────────────────────────────────────────────
+          if (isAnalyzing)
+            _AnalyzingRow()
+          else if (analysis != null)
+            Row(
+              children: [
+                _MetricBox(
+                    label: 'SU AYAK İZİ',
+                    value: SustainabilityCalc.formatWater(analysis!.waterLitres),
+                    good: analysis!.waterLitres < 500),
+                const SizedBox(width: 8),
+                _MetricBox(
+                    label: 'KARBON',
+                    value: SustainabilityCalc.formatCarbon(analysis!.carbonKg),
+                    good: analysis!.carbonKg < 5),
+                const SizedBox(width: 8),
+                _MetricBox(
+                    label: 'ARAZİ',
+                    value: SustainabilityCalc.formatLand(analysis!.landM2),
+                    good: analysis!.landM2 < 5),
+              ],
+            )
+          else
+            _AiPromptRow(onAnalyze: onAnalyze, hasError: hasAnalysisError),
+
+          // ── Error retry ────────────────────────────────────────────────────
+          if (hasAnalysisError && !isAnalyzing)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(top: 8),
               child: Row(
                 children: [
                   const Icon(Icons.error_outline_rounded,
-                      size: 13, color: AppColors.boycottRed),
+                      size: 14, color: AppColors.boycottRed),
                   const SizedBox(width: 6),
                   const Expanded(
                     child: Text(
                       'AI yanıt veremedi.',
                       style: TextStyle(
-                          fontSize: 11, color: AppColors.boycottRed),
+                          fontSize: 13, color: AppColors.boycottRed),
                     ),
                   ),
                   GestureDetector(
@@ -138,7 +149,7 @@ class ExpenseCard extends StatelessWidget {
                     child: const Text(
                       'Tekrar dene',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: AppColors.boycottRed,
                         fontWeight: FontWeight.w700,
                       ),
@@ -147,70 +158,144 @@ class ExpenseCard extends StatelessWidget {
                 ],
               ),
             ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (isAnalyzing)
+
+          // ── Bottom row ─────────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (!isAnalyzing && !isAnalyzed && !hasAnalysisError)
+                  GestureDetector(
+                    onTap: onAnalyze,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.ecoGreenLight,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded,
+                              size: 13, color: AppColors.ecoGreen),
+                          SizedBox(width: 5),
+                          Text(
+                            'AI Analiz',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ecoGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
                 const Row(
                   children: [
-                    SizedBox(
-                      width: 11,
-                      height: 11,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 1.5, color: AppColors.ecoGreen),
-                    ),
-                    SizedBox(width: 6),
+                    Icon(Icons.swipe_left_rounded,
+                        size: 13, color: AppColors.hint),
+                    SizedBox(width: 4),
                     Text(
-                      'Analiz ediliyor...',
-                      style:
-                          TextStyle(fontSize: 11, color: AppColors.ecoGreen),
+                      'silmek için sola kaydır',
+                      style: TextStyle(fontSize: 12, color: AppColors.hint),
                     ),
                   ],
-                )
-              else if (!isAnalyzed)
-                GestureDetector(
-                  onTap: onAnalyze,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.ecoGreenLight,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.auto_awesome_rounded,
-                            size: 12, color: AppColors.ecoGreen),
-                        SizedBox(width: 5),
-                        Text(
-                          'AI Analiz',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.ecoGreen,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else
-                const SizedBox.shrink(),
-              const Row(
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnalyzingRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.ecoGreenLight,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+                strokeWidth: 2, color: AppColors.ecoGreen),
+          ),
+          SizedBox(width: 10),
+          Text(
+            'AI çevresel etki hesaplanıyor...',
+            style: TextStyle(fontSize: 14, color: AppColors.ecoGreen,
+                fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiPromptRow extends StatelessWidget {
+  final VoidCallback onAnalyze;
+  final bool hasError;
+
+  const _AiPromptRow({required this.onAnalyze, this.hasError = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onAnalyze,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppColors.ecoGreenLight,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.auto_awesome_rounded,
+                  size: 15, color: AppColors.ecoGreen),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.swipe_left_rounded,
-                      size: 13, color: AppColors.hint),
-                  SizedBox(width: 4),
                   Text(
-                    'silmek için sola kaydır',
-                    style: TextStyle(fontSize: 10, color: AppColors.hint),
+                    'Çevresel etkinizi ölçün',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'AI Analiz ile su, karbon ve arazi ayak izini hesapla',
+                    style: TextStyle(fontSize: 13, color: AppColors.secondary),
                   ),
                 ],
               ),
-            ],
-          ),
-        ],
+            ),
+            const Icon(Icons.chevron_right_rounded,
+                size: 18, color: AppColors.hint),
+          ],
+        ),
       ),
     );
   }
@@ -223,8 +308,8 @@ class _BrandLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 50,
-      height: 50,
+      width: 52,
+      height: 52,
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
@@ -252,7 +337,7 @@ class _Initials extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 16,
+          fontSize: 17,
           fontWeight: FontWeight.w700,
           color: AppColors.secondary,
         ),
@@ -276,7 +361,7 @@ class _MetricBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
@@ -287,7 +372,7 @@ class _MetricBox extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                  fontSize: 9,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.hint,
                   letterSpacing: 0.5),
@@ -296,7 +381,7 @@ class _MetricBox extends StatelessWidget {
             Text(
               value,
               style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary),
             ),

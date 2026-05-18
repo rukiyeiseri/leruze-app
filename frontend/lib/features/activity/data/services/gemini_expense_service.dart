@@ -112,10 +112,10 @@ Yanıtı YALNIZCA şu JSON formatında ver, başka hiçbir şey yazma:
           .toList();
 
       return ExpenseAiResult(
-        waterLitres: (data['su_litre'] as num?)?.toDouble() ?? expense.waterFootprint,
-        carbonKg: (data['karbon_kg'] as num?)?.toDouble() ?? expense.carbon,
-        landM2: (data['arazi_m2'] as num?)?.toDouble() ?? expense.landUse,
-        treesCount: (data['agac_adet'] as num?)?.toDouble() ?? expense.carbon / 22,
+        waterLitres: (data['su_litre'] as num?)?.toDouble() ?? 0,
+        carbonKg: (data['karbon_kg'] as num?)?.toDouble() ?? 0,
+        landM2: (data['arazi_m2'] as num?)?.toDouble() ?? 0,
+        treesCount: (data['agac_adet'] as num?)?.toDouble() ?? 0,
         ecoSummary: data['ozet']?.toString() ?? '',
         financialSummary: data['finansal_ozet']?.toString() ?? '',
         alternatives: alts,
@@ -123,10 +123,10 @@ Yanıtı YALNIZCA şu JSON formatında ver, başka hiçbir şey yazma:
       );
     } catch (_) {
       return ExpenseAiResult(
-        waterLitres: expense.waterFootprint,
-        carbonKg: expense.carbon,
-        landM2: expense.landUse,
-        treesCount: expense.carbon / 22,
+        waterLitres: 0,
+        carbonKg: 0,
+        landM2: 0,
+        treesCount: 0,
         ecoSummary: 'Analiz tamamlanamadı.',
         alternatives: [],
         tips: [],

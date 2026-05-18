@@ -1,4 +1,4 @@
-import '../../../../core/utils/sustainability_calc.dart';
+import 'expense_analysis.dart';
 
 class Expense {
   final String id;
@@ -10,6 +10,7 @@ class Expense {
   final bool isBoycotted;
   final String boycottReason;
   final String imageUrl;
+  final ExpenseAnalysis? analysis;
 
   const Expense({
     required this.id,
@@ -21,11 +22,21 @@ class Expense {
     this.isBoycotted = false,
     this.boycottReason = '',
     this.imageUrl = '',
+    this.analysis,
   });
 
-  double get waterFootprint => SustainabilityCalc.water(category, amount);
-  double get carbon => SustainabilityCalc.carbon(category, amount);
-  double get landUse => SustainabilityCalc.land(category, amount);
+  Expense withAnalysis(ExpenseAnalysis a) => Expense(
+        id: id,
+        brandName: brandName,
+        amount: amount,
+        category: category,
+        date: date,
+        notes: notes,
+        isBoycotted: isBoycotted,
+        boycottReason: boycottReason,
+        imageUrl: imageUrl,
+        analysis: a,
+      );
 
   String get initials {
     final words = brandName.trim().split(RegExp(r'\s+'));
@@ -44,17 +55,23 @@ class Expense {
         'isBoycotted': isBoycotted,
         'boycottReason': boycottReason,
         'imageUrl': imageUrl,
+        if (analysis != null) 'analysis': analysis!.toJson(),
       };
 
-  factory Expense.fromJson(Map<String, dynamic> json) => Expense(
-        id: json['id'] as String,
-        brandName: (json['brandName'] ?? json['firmaAdi']) as String,
-        amount: (json['amount'] ?? json['tutar'] as num).toDouble(),
-        category: (json['category'] ?? json['kategori']) as String,
-        date: DateTime.parse((json['date'] ?? json['tarih']) as String),
-        notes: (json['notes'] ?? json['notlar'] ?? '') as String,
-        isBoycotted: (json['isBoycotted'] ?? json['isBoykot'] ?? false) as bool,
-        boycottReason: (json['boycottReason'] ?? json['boycottNeden'] ?? '') as String,
-        imageUrl: (json['imageUrl'] ?? json['gorselUrl'] ?? '') as String,
-      );
+  factory Expense.fromJson(Map<String, dynamic> json) {
+    final aJson = json['analysis'] as Map<String, dynamic>?;
+    return Expense(
+      id: json['id'] as String,
+      brandName: (json['brandName'] ?? json['firmaAdi']) as String,
+      amount: (json['amount'] ?? json['tutar'] as num).toDouble(),
+      category: (json['category'] ?? json['kategori']) as String,
+      date: DateTime.parse((json['date'] ?? json['tarih']) as String),
+      notes: (json['notes'] ?? json['notlar'] ?? '') as String,
+      isBoycotted: (json['isBoycotted'] ?? json['isBoykot'] ?? false) as bool,
+      boycottReason:
+          (json['boycottReason'] ?? json['boycottNeden'] ?? '') as String,
+      imageUrl: (json['imageUrl'] ?? json['gorselUrl'] ?? '') as String,
+      analysis: aJson != null ? ExpenseAnalysis.fromJson(aJson) : null,
+    );
+  }
 }

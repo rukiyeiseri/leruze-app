@@ -1,4 +1,4 @@
-# Leruze — Conscious Personal Finance App
+# Leruze — Leruze App
 
 A Flutter application for expense tracking, boycott brand awareness, and environmental impact monitoring.
 

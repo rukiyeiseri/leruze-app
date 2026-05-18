@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leruze/app.dart';
+import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/auth/login_page.dart';
+import 'package:leruze/features/profile/data/profile_service.dart';
+import 'package:leruze/features/profile/user_profile_form_page.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../boykot/logic/boycott_cubit.dart';
 import '../../../boykot/logic/boycott_state.dart';
 import '../../../harcama/logic/expense_cubit.dart';
-
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,6 +23,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fade;
   bool _expenseLoaded = false;
   bool _boycottLoaded = false;
+  bool _navigating = false;
 
   @override
   void initState() {
@@ -35,18 +39,28 @@ class _SplashScreenState extends State<SplashScreen>
     });
   }
 
-  void _tryNavigate() {
-    if (_expenseLoaded && _boycottLoaded) {
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const LoginPage(),
-          transitionsBuilder: (_, anim, __, child) =>
-              FadeTransition(opacity: anim, child: child),
-          transitionDuration: const Duration(milliseconds: 400),
-        ),
-      );
+  Future<void> _tryNavigate() async {
+    if (!_expenseLoaded || !_boycottLoaded || _navigating) return;
+    _navigating = true;
+
+    Widget destination;
+    if (!AuthService.isGuest) {
+      final hasProfile = await ProfileService.profileExists();
+      destination = hasProfile ? const MainApp() : const UserProfileFormPage();
+    } else {
+      destination = const LoginPage();
     }
+
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => destination,
+        transitionsBuilder: (_, anim, __, child) =>
+            FadeTransition(opacity: anim, child: child),
+        transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
   }
 
   @override
@@ -59,12 +73,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return BlocListener<BoycottCubit, BoycottState>(
       listener: (context, state) {
-        if (state is BoycottLoaded) {
-          _boycottLoaded = true;
-          _tryNavigate();
-        }
-        if (state is BoycottError) {
-
+        if (state is BoycottLoaded || state is BoycottError) {
           _boycottLoaded = true;
           _tryNavigate();
         }
@@ -97,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const SizedBox(height: 24),
                 const Text(
-                  'Conscious Finance',
+                  'Leruze',
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 26,
@@ -108,7 +117,8 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: 8),
                 const Text(
                   'Bilinçli tüketim için rehberiniz',
-                  style: TextStyle(color: AppColors.onPrimaryMuted, fontSize: 14),
+                  style: TextStyle(
+                      color: AppColors.onPrimaryMuted, fontSize: 14),
                 ),
                 const SizedBox(height: 52),
                 const SizedBox(

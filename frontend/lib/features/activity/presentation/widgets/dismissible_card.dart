@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/themes/app_theme.dart';
+import '../../../harcama/data/model/expense_analysis.dart';
 import '../../../harcama/data/model/expense_model.dart';
 import '../../../harcama/logic/expense_cubit.dart';
 import '../../data/model/expense_ai_result.dart';
@@ -19,8 +20,52 @@ class DismissibleCard extends StatefulWidget {
 }
 
 class _DismissibleCardState extends State<DismissibleCard> {
-  _AiState _aiState = _AiState.idle;
+  late _AiState _aiState;
   ExpenseAiResult? _aiResult;
+  bool _detailExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = widget.expense.analysis;
+    if (saved != null) {
+      _aiState = _AiState.success;
+      _aiResult = ExpenseAiResult(
+        waterLitres: saved.waterLitres,
+        carbonKg: saved.carbonKg,
+        landM2: saved.landM2,
+        treesCount: saved.treesCount,
+        ecoSummary: saved.ecoSummary,
+        financialSummary: saved.financialSummary,
+        alternatives: [],
+        tips: saved.tips,
+      );
+    } else {
+      _aiState = _AiState.idle;
+    }
+  }
+
+  @override
+  void didUpdateWidget(DismissibleCard old) {
+    super.didUpdateWidget(old);
+    // Sync if the expense's analysis was updated from outside (e.g., cubit reload)
+    if (old.expense.analysis == null && widget.expense.analysis != null) {
+      final saved = widget.expense.analysis!;
+      setState(() {
+        _aiState = _AiState.success;
+        _aiResult = ExpenseAiResult(
+          waterLitres: saved.waterLitres,
+          carbonKg: saved.carbonKg,
+          landM2: saved.landM2,
+          treesCount: saved.treesCount,
+          ecoSummary: saved.ecoSummary,
+          financialSummary: saved.financialSummary,
+          alternatives: [],
+          tips: saved.tips,
+        );
+      });
+    }
+  }
 
   Future<void> _analyze() async {
     if (_aiState == _AiState.loading) return;
@@ -32,7 +77,21 @@ class _DismissibleCardState extends State<DismissibleCard> {
       setState(() {
         _aiResult = result;
         _aiState = _AiState.success;
+        _detailExpanded = true;
       });
+      // Persist so it survives scroll + app restarts
+      context.read<ExpenseCubit>().saveAnalysis(
+            widget.expense.id,
+            ExpenseAnalysis(
+              waterLitres: result.waterLitres,
+              carbonKg: result.carbonKg,
+              landM2: result.landM2,
+              treesCount: result.treesCount,
+              ecoSummary: result.ecoSummary,
+              financialSummary: result.financialSummary,
+              tips: result.tips,
+            ),
+          );
     } catch (e) {
       if (!mounted) return;
       setState(() => _aiState = _AiState.error);
@@ -42,6 +101,7 @@ class _DismissibleCardState extends State<DismissibleCard> {
 
   @override
   Widget build(BuildContext context) {
+    final analysis = widget.expense.analysis;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -58,7 +118,8 @@ class _DismissibleCardState extends State<DismissibleCard> {
             child: const Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
+                Icon(Icons.delete_outline_rounded,
+                    color: Colors.white, size: 24),
                 SizedBox(height: 4),
                 Text(
                   'Sil',
@@ -91,16 +152,55 @@ class _DismissibleCardState extends State<DismissibleCard> {
           },
           child: ExpenseCard(
             expense: widget.expense,
+            analysis: analysis,
             isAnalyzing: _aiState == _AiState.loading,
             isAnalyzed: _aiState == _AiState.success,
             hasAnalysisError: _aiState == _AiState.error,
             onAnalyze: _analyze,
           ),
         ),
-        // AI card is OUTSIDE the Dismissible so swipe animation stays compact
+        // AI detail toggle — outside Dismissible so swipe stays compact
         if (_aiState == _AiState.success && _aiResult != null) ...[
-          const SizedBox(height: 8),
-          ExpenseAiCard(result: _aiResult!),
+          const SizedBox(height: 6),
+          GestureDetector(
+            onTap: () => setState(() => _detailExpanded = !_detailExpanded),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.ecoGreenLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.eco_rounded,
+                      size: 15, color: AppColors.ecoGreen),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'AI Çevre Analizi Sonuçları',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ecoGreen,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _detailExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: AppColors.ecoGreen,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_detailExpanded) ...[
+            const SizedBox(height: 8),
+            ExpenseAiCard(result: _aiResult!),
+          ],
         ],
         const SizedBox(height: 12),
       ],

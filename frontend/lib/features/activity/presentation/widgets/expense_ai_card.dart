@@ -63,7 +63,7 @@ class _EcoMetricsCard extends StatelessWidget {
                 'AI Çevre Analizi',
                 style: TextStyle(
                   color: AppColors.ecoGreen,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -74,7 +74,7 @@ class _EcoMetricsCard extends StatelessWidget {
             Text(
               result.ecoSummary,
               style: const TextStyle(
-                  color: Colors.white60, fontSize: 12, height: 1.4),
+                  color: Colors.white60, fontSize: 14, height: 1.4),
             ),
           ],
           const SizedBox(height: 12),
@@ -150,7 +150,7 @@ class _EcoBox extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
@@ -161,7 +161,7 @@ class _EcoBox extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                fontSize: 8,
+                fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: Colors.white38,
                 letterSpacing: 0.3,
@@ -210,7 +210,7 @@ class _AlternativesCard extends StatelessWidget {
                 child: Text(
                   'Boykot Dışı Alternatifler',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
@@ -226,7 +226,7 @@ class _AlternativesCard extends StatelessWidget {
                 child: const Text(
                   'DOĞRULANMIŞ',
                   style: TextStyle(
-                    fontSize: 8,
+                    fontSize: 10,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ecoGreen,
                     letterSpacing: 0.3,
@@ -253,7 +253,7 @@ class _AlternativesCard extends StatelessWidget {
                     child: Text(
                       financialSummary,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         color: AppColors.accent,
                         height: 1.4,
                         fontWeight: FontWeight.w500,
@@ -301,7 +301,7 @@ class _AltRow extends StatelessWidget {
               Text(
                 alt.name,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -390,7 +390,7 @@ class _DiffChip extends StatelessWidget {
           Text(
             '$label $sign${pct.toStringAsFixed(0)}%',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -432,7 +432,7 @@ class _TipsCard extends StatelessWidget {
               const Text(
                 'Çevre Dostu İpuçları',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -458,7 +458,7 @@ class _TipsCard extends StatelessWidget {
                           child: Text(
                             '${e.key + 1}',
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: AppColors.warningYellow,
                             ),
@@ -470,7 +470,7 @@ class _TipsCard extends StatelessWidget {
                         child: Text(
                           e.value,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: AppColors.secondary,
                             height: 1.45,
                           ),

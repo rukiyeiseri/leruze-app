@@ -9,7 +9,7 @@ class ProfileKeys {
 }
 
 class AppConstants {
-  static const String appName = 'Conscious Finance';
+  static const String appName = 'Leruze';
   static const String boycottDataPath = 'assets/data/boykot_firmalar.json';
   static const String boycottDedektifDataPath = 'assets/data/boykot_dedektif.json';
 

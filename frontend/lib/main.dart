@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/themes/app_theme.dart';
 import 'features/boykot/logic/boycott_cubit.dart';
+import 'features/boykot_dedektif/logic/boycott_dedektif_cubit.dart';
 import 'features/harcama/logic/expense_cubit.dart';
 import 'features/splash/presentation/pages/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -34,10 +35,11 @@ class ConsciousFinanceApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => BoycottCubit()),
+        BlocProvider(create: (_) => BoycottDedektifCubit()..loadBrands()),
         BlocProvider(create: (_) => ExpenseCubit()),
       ],
       child: MaterialApp(
-        title: 'Conscious Finance',
+        title: 'Leruze',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         locale: const Locale('tr', 'TR'),

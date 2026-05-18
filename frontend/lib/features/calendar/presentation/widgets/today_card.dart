@@ -37,7 +37,7 @@ class TodayCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium),
                 Text('₺${fmt.format(todayTotal)}',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 14)),
+                        fontWeight: FontWeight.w600, fontSize: 17)),
               ],
             ),
             const SizedBox(height: 10),
@@ -58,11 +58,11 @@ class TodayCard extends StatelessWidget {
                     Expanded(
                       child: Text(e.category,
                           style: const TextStyle(
-                              fontSize: 13, color: AppColors.secondary)),
+                              fontSize: 15, color: AppColors.secondary)),
                     ),
                     Text('₺${fmt.format(e.amount)}',
                         style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 13)),
+                            fontWeight: FontWeight.w600, fontSize: 15)),
                   ],
                 ),
               );
@@ -85,3 +85,4 @@ class TodayCard extends StatelessWidget {
     }
   }
 }
+

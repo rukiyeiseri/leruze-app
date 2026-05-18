@@ -20,8 +20,6 @@ class ExpenseLoaded extends ExpenseState {
 
   int get boycottCount => expenses.where((e) => e.isBoycotted).length;
 
-  double get totalCarbon => expenses.fold(0.0, (s, e) => s + e.carbon);
-
   Map<String, double> get categoryTotals {
     final map = <String, double>{};
     for (final e in expenses) {
@@ -34,6 +32,10 @@ class ExpenseLoaded extends ExpenseState {
       .where((e) => e.date.year == year && e.date.month == month)
       .toList()
     ..sort((a, b) => b.date.compareTo(a.date));
+
+  /// Expenses that have been AI-analyzed.
+  Iterable<Expense> get analyzedExpenses =>
+      expenses.where((e) => e.analysis != null);
 
   ExpenseLoaded copyWith(List<Expense> expenses) => ExpenseLoaded(expenses);
 }

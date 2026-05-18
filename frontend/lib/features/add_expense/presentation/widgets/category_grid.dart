@@ -49,7 +49,7 @@ class CategoryGrid extends StatelessWidget {
                 Text(
                   cat,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isSelected
                         ? AppColors.surface
@@ -67,3 +67,4 @@ class CategoryGrid extends StatelessWidget {
     );
   }
 }
+

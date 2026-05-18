@@ -78,7 +78,7 @@ class WeeklyAnalysis extends StatelessWidget {
                                     child: Text(
                                       '₺${fmt.format(value)}',
                                       style: TextStyle(
-                                        fontSize: 9,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: color,
                                       ),
@@ -103,7 +103,7 @@ class WeeklyAnalysis extends StatelessWidget {
                               child: Text(
                                 '${i + 1}. Hf',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 13,
                                   color: AppColors.secondary,
                                 ),
                               ),
@@ -151,8 +151,9 @@ class _BarLegendDot extends StatelessWidget {
         const SizedBox(width: 5),
         Text(label,
             style:
-                const TextStyle(fontSize: 11, color: AppColors.secondary)),
+                const TextStyle(fontSize: 13, color: AppColors.secondary)),
       ],
     );
   }
 }
+

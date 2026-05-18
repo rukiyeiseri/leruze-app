@@ -23,7 +23,7 @@ class MainAppBar extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            'Conscious Finance',
+            'Leruze',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const Spacer(),

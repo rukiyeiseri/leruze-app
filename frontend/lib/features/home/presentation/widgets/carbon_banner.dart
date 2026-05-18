@@ -8,7 +8,9 @@ class CarbonBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final carbonTons = state.totalCarbon / 1000;
+    final carbonTons = state.analyzedExpenses
+            .fold(0.0, (s, e) => s + e.analysis!.carbonKg) /
+        1000;
     final isGood = carbonTons < 2.0;
 
     return Padding(

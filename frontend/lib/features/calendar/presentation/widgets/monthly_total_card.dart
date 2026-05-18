@@ -25,7 +25,7 @@ class MonthlyTotalCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Aylık Toplam Harcama',
-                style: TextStyle(color: AppColors.secondary, fontSize: 13)),
+                style: TextStyle(color: AppColors.secondary, fontSize: 15)),
             const SizedBox(height: 8),
             Text('₺${fmt.format(monthTotal)}',
                 style: const TextStyle(
@@ -38,10 +38,10 @@ class MonthlyTotalCard extends StatelessWidget {
               children: [
                 const Text('Bütçe Durumu',
                     style:
-                        TextStyle(color: AppColors.secondary, fontSize: 12)),
+                        TextStyle(color: AppColors.secondary, fontSize: 15)),
                 Text('${percent.toStringAsFixed(0)}% Kullanıldı',
                     style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600)),
+                        fontSize: 15, fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 8),
@@ -64,3 +64,4 @@ class MonthlyTotalCard extends StatelessWidget {
     );
   }
 }
+

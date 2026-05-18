@@ -13,7 +13,6 @@ class GeminiGoalService {
     required double targetMonthlyExpenses,
     required double actualMonthlyExpenses,
   }) async {
-    // Specialized as a personal finance advisor for Turkish market
     final model = GenerativeModel(
       model: 'gemini-3-flash-preview',
       apiKey: _apiKey,

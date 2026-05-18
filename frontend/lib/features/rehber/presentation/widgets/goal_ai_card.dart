@@ -74,7 +74,7 @@ class _HeaderCard extends StatelessWidget {
                 'Gemini AI Analizi',
                 style: TextStyle(
                     color: AppColors.onPrimaryMuted,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600),
               ),
             ],
@@ -115,7 +115,7 @@ class _HeaderCard extends StatelessWidget {
                     'Tahmini fiyat: ${_formatPrice(result.estimatedPrice)}',
                     style: const TextStyle(
                         color: Colors.white70,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -127,7 +127,7 @@ class _HeaderCard extends StatelessWidget {
             Text(
               result.priceExplanation,
               style: const TextStyle(
-                  color: Colors.white38, fontSize: 11, height: 1.4),
+                  color: Colors.white38, fontSize: 12, height: 1.4),
             ),
           ],
         ],
@@ -224,7 +224,7 @@ class _SpendingComparisonCard extends StatelessWidget {
                   ? 'Hedefinden ${diff.toStringAsFixed(0)} ₺ daha az harcadın — süre kısalıyor!'
                   : 'Hedefini ${diff.toStringAsFixed(0)} ₺ aştın — süre uzuyor.',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: isUnder ? AppColors.ecoGreen : AppColors.boycottRed,
               ),
@@ -254,7 +254,7 @@ class _SpendRow extends StatelessWidget {
       children: [
         Text(label,
             style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: isUnder ? AppColors.ecoGreen : AppColors.boycottRed)),
         Text(value,
             style: TextStyle(
@@ -349,7 +349,7 @@ class _StatCard extends StatelessWidget {
                         color: AppColors.primary)),
                 Text(label,
                     style: const TextStyle(
-                        fontSize: 11, color: AppColors.hint)),
+                        fontSize: 12, color: AppColors.hint)),
               ],
             ),
           ),
@@ -462,7 +462,7 @@ class _TipsCard extends StatelessWidget {
                         child: Center(
                           child: Text('${e.key + 1}',
                               style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.accent)),
                         ),
