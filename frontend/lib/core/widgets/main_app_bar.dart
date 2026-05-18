@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leruze/features/about_us/presentation/pages/settings_page.dart';
 import '../themes/app_theme.dart';
 
 class MainAppBar extends StatelessWidget {
@@ -32,8 +33,11 @@ class MainAppBar extends StatelessWidget {
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.notifications_none_rounded,
-                size: 20, color: AppColors.primary),
+            child: GestureDetector(
+              onTap:()=> Navigator.push(context, MaterialPageRoute(builder: (context) => SettingsPage(),)),
+              child: const Icon(Icons.notifications_none_rounded,
+                  size: 20, color: AppColors.primary),
+            ),
           ),
         ],
       ),
