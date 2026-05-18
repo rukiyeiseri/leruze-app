@@ -94,7 +94,14 @@ class BoycottDedektifBrand {
 
   static String _cleanUrl(String url) {
     if (url.contains('/../../../')) return '';
-    if (url.contains('/public/../')) return url.replaceFirst('/public/../', '/');
+    if (url.contains('/public/../')) {
+      url = url.replaceFirst('/public/../', '/');
+    }
+    // #hash kısmını at (SVG fragment identifier gibi)
+    final hashIdx = url.indexOf('#');
+    if (hashIdx != -1) url = url.substring(0, hashIdx);
+    // SVG desteklenmiyor, initials göster
+    if (url.toLowerCase().endsWith('.svg')) return '';
     return url;
   }
 

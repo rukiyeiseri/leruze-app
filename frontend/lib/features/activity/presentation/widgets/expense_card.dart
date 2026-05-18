@@ -7,7 +7,19 @@ import '../../../harcama/data/model/expense_model.dart';
 
 class ExpenseCard extends StatelessWidget {
   final Expense expense;
-  const ExpenseCard({super.key, required this.expense});
+  final bool isAnalyzing;
+  final bool isAnalyzed;
+  final bool hasAnalysisError;
+  final VoidCallback onAnalyze;
+
+  const ExpenseCard({
+    super.key,
+    required this.expense,
+    required this.onAnalyze,
+    this.isAnalyzing = false,
+    this.isAnalyzed = false,
+    this.hasAnalysisError = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +30,6 @@ class ExpenseCard extends StatelessWidget {
     final land = SustainabilityCalc.formatLand(expense.landUse);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -84,8 +95,8 @@ class ExpenseCard extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 '₺${fmt.format(expense.amount)}',
-                style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -107,14 +118,95 @@ class ExpenseCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          if (hasAnalysisError)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline_rounded,
+                      size: 13, color: AppColors.boycottRed),
+                  const SizedBox(width: 6),
+                  const Expanded(
+                    child: Text(
+                      'AI yanıt veremedi.',
+                      style: TextStyle(
+                          fontSize: 11, color: AppColors.boycottRed),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: onAnalyze,
+                    child: const Text(
+                      'Tekrar dene',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.boycottRed,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.swipe_left_rounded, size: 13, color: AppColors.hint),
-              SizedBox(width: 4),
-              Text(
-                'silmek için sola kaydır',
-                style: TextStyle(fontSize: 10, color: AppColors.hint),
+              if (isAnalyzing)
+                const Row(
+                  children: [
+                    SizedBox(
+                      width: 11,
+                      height: 11,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 1.5, color: AppColors.ecoGreen),
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Analiz ediliyor...',
+                      style:
+                          TextStyle(fontSize: 11, color: AppColors.ecoGreen),
+                    ),
+                  ],
+                )
+              else if (!isAnalyzed)
+                GestureDetector(
+                  onTap: onAnalyze,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.ecoGreenLight,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.auto_awesome_rounded,
+                            size: 12, color: AppColors.ecoGreen),
+                        SizedBox(width: 5),
+                        Text(
+                          'AI Analiz',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ecoGreen,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                const SizedBox.shrink(),
+              const Row(
+                children: [
+                  Icon(Icons.swipe_left_rounded,
+                      size: 13, color: AppColors.hint),
+                  SizedBox(width: 4),
+                  Text(
+                    'silmek için sola kaydır',
+                    style: TextStyle(fontSize: 10, color: AppColors.hint),
+                  ),
+                ],
               ),
             ],
           ),

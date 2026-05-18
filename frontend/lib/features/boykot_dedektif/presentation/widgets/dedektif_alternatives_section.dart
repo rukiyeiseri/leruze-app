@@ -1,8 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/themes/app_theme.dart';
 import '../../data/model/boycott_dedektif_brand_model.dart';
-import 'dedektif_brand_card.dart' show kDedektifHeaders;
+import 'dedektif_brand_card.dart' show buildBrandImage;
 
 class DedektifAlternativesSection extends StatelessWidget {
   final BoycottDedektifBrand brand;
@@ -46,7 +45,7 @@ class DedektifAlternativesSection extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           SizedBox(
-            height: 90,
+            height: 88,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: brand.alternatives.length,
@@ -92,16 +91,7 @@ class _AlternativeChip extends StatelessWidget {
             border: Border.all(color: AppColors.divider),
           ),
           clipBehavior: Clip.antiAlias,
-          child: imageUrl.isNotEmpty
-              ? CachedNetworkImage(
-                  imageUrl: imageUrl,
-                  httpHeaders: kDedektifHeaders,
-                  fit: BoxFit.contain,
-                  placeholder: (_, __) => _InitialsBox(initials: _initials),
-                  errorWidget: (_, __, ___) =>
-                      _InitialsBox(initials: _initials),
-                )
-              : _InitialsBox(initials: _initials),
+          child: buildBrandImage(imageUrl, _InitialsBox(initials: _initials)),
         ),
         const SizedBox(height: 6),
         SizedBox(
@@ -114,7 +104,7 @@ class _AlternativeChip extends StatelessWidget {
               color: AppColors.primary,
             ),
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),

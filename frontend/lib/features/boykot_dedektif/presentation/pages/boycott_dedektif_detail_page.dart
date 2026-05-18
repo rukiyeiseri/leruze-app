@@ -1,9 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../data/model/boycott_dedektif_brand_model.dart';
 import '../widgets/dedektif_alternatives_section.dart';
-import '../widgets/dedektif_brand_card.dart' show kDedektifHeaders;
+import '../widgets/dedektif_brand_card.dart' show buildBrandImage;
 import '../widgets/dedektif_status_filter.dart';
 
 class BoycottDedektifDetailPage extends StatelessWidget {
@@ -88,15 +87,7 @@ class _DedektifAppBar extends StatelessWidget {
                   border: Border.all(color: AppColors.divider),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: brand.imageUrl.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: brand.imageUrl,
-                        httpHeaders: kDedektifHeaders,
-                        fit: BoxFit.contain,
-                        errorWidget: (_, __, ___) =>
-                            _InitialsLarge(brand: brand),
-                      )
-                    : _InitialsLarge(brand: brand),
+                child: buildBrandImage(brand.imageUrl, _InitialsLarge(brand: brand)),
               ),
               const SizedBox(height: 10),
               Container(

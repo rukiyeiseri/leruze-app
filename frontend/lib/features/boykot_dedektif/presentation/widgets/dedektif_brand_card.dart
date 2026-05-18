@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../../../../core/themes/app_theme.dart';
 import '../../data/model/boycott_dedektif_brand_model.dart';
@@ -92,17 +93,28 @@ class _Logo extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
-      child: brand.imageUrl.isNotEmpty
-          ? CachedNetworkImage(
-              imageUrl: brand.imageUrl,
-              httpHeaders: kDedektifHeaders,
-              fit: BoxFit.contain,
-              placeholder: (_, __) => _Initials(brand: brand),
-              errorWidget: (_, __, ___) => _Initials(brand: brand),
-            )
-          : _Initials(brand: brand),
+      child: buildBrandImage(brand.imageUrl, _Initials(brand: brand)),
     );
   }
+}
+
+/// Web'de CORS olmadığından Image.network (img tag), mobilde CachedNetworkImage.
+Widget buildBrandImage(String url, Widget placeholder) {
+  if (url.isEmpty) return placeholder;
+  if (kIsWeb) {
+    return Image.network(
+      url,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => placeholder,
+    );
+  }
+  return CachedNetworkImage(
+    imageUrl: url,
+    httpHeaders: kDedektifHeaders,
+    fit: BoxFit.contain,
+    placeholder: (_, __) => placeholder,
+    errorWidget: (_, __, ___) => placeholder,
+  );
 }
 
 const kDedektifHeaders = {

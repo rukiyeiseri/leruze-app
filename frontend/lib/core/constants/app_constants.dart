@@ -1,3 +1,13 @@
+/// Kayıt sayfasının SharedPreferences'a yazdığı anahtarlar.
+/// Her iki sayfa da aynı anahtarları kullanmalı.
+class ProfileKeys {
+  static const String monthlyIncome   = 'profile_aylik_gelir';
+  static const String targetExpenses  = 'profile_hedef_harcama';
+  static const String creditLimit     = 'profile_kredi_limiti';
+  static const String name            = 'profile_ad_soyad';
+  static const String maritalStatus   = 'profile_medeni_durum';
+}
+
 class AppConstants {
   static const String appName = 'Conscious Finance';
   static const String boycottDataPath = 'assets/data/boykot_firmalar.json';

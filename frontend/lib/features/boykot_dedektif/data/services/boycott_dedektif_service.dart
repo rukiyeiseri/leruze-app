@@ -56,12 +56,15 @@ class BoycottDedektifService {
     return ['Tümü', ...categories];
   }
 
-  /// Geçersiz göreli path içeren URL'leri temizler.
+  /// Geçersiz path, SVG ve #hash içeren URL'leri temizler.
   static String _cleanUrl(String url) {
     if (url.contains('/../../../')) return '';
     if (url.contains('/public/../')) {
-      return url.replaceFirst('/public/../', '/');
+      url = url.replaceFirst('/public/../', '/');
     }
+    final hashIdx = url.indexOf('#');
+    if (hashIdx != -1) url = url.substring(0, hashIdx);
+    if (url.toLowerCase().endsWith('.svg')) return '';
     return url;
   }
 }
