@@ -7,9 +7,14 @@ import 'core/themes/app_theme.dart';
 import 'features/boykot/logic/boycott_cubit.dart';
 import 'features/harcama/logic/expense_cubit.dart';
 import 'features/splash/presentation/pages/splash_screen.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  debugPrint("Firebase initialized successfully");
   await dotenv.load(fileName: '.env');
   await initializeDateFormatting('tr_TR', null);
   SystemChrome.setSystemUIOverlayStyle(
