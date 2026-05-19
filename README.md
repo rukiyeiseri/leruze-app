@@ -1,6 +1,17 @@
 # Leruze
 
-Leruze, Türkiye'deki tüketicilerin bilinçli harcama alışkanlıkları geliştirmesini desteklemek amacıyla BTK Hackathonu kapsamında geliştirilmiş bir mobil uygulamadır. Kullanıcılar günlük harcamalarını kayıt altına alırken uygulama, girilen markayı iki farklı boykot veritabanıyla anlık olarak karşılaştırır ve uyarı verir. Her harcamanın karbon salınımı, su ayak izi ve arazi kullanımı gibi çevresel etkileri görselleştirilir; Gemini yapay zekası ise kullanıcının gelir-gider profiline göre kişiselleştirilmiş tasarruf hedefleri ve finansal tavsiyeler üretir.
+Leruze, harcamaları finansal açıdan takip ederken aynı zamanda etik tüketim, çevresel sürdürülebilirlik ve yapay zekâ destekli bütçe yönetimiyle analiz eden yeni nesil bir mobil asistandır. Finans yönetimi, çevresel farkındalık ve etik tüketim kavramlarını tek bir platformda birleştiren Leruze; kullanıcının sadece "ne kadar harcadığını" değil, yaptığı harcamanın çevreye ve toplumsal değerlere olan etkisini de somutlaştırır.
+
+Projenin öne çıkan üç temel özelliği ve teknik altyapısı şu şekildedir:
+
+İlk olarak, uygulamada anlık boykot kontrolü mekanizması yer almaktadır. Selenium tabanlı web kazıma (scraping) yöntemleriyle güncel tutulan çift veritabanı sayesinde, kullanıcı sisteme bir harcama girdiğinde ilgili marka anlık olarak taranır ve arayüzde proaktif bir "BOYKOT" uyarısı tetiklenerek tüketici bilgilendirilir.
+
+İkinci olarak, Gemini yapay zekâ modeli ile çevresel analiz gerçekleştirilir. Harcamaların karbon salınımı, su ayak izi ve arazi kullanımı gibi ekolojik etkileri yapay zekâ tarafından analiz edilerek somutlaştırılır. Sistem, kullanıcının tüketim alışkanlıklarını iyileştirecek çevre dostu dinamik ipuçları ve alternatifler üretir.
+
+Son olarak, sistem üzerinde akıllı hedef simülasyonu çalışmaktadır. Kullanıcının gelir-gider profilini inceleyen Gemini, belirlenen birikim hedeflerine ne kadar sürede ulaşılabileceğini hesaplar. Orijinal planla güncel durumu kıyaslayan dinamik tasarruf grafikleri sunarak stratejik finansal tavsiyeler hazırlar.
+
+Projenin teknik mimarisinde; mobil geliştirme tarafında Flutter (Dart), backend ve veritabanı yönetiminde Firebase, yapay zekâ motorunda Gemini API, veri kazıma ve otomasyon süreçlerinde ise Python ile Selenium teknolojileri kullanılmıştır.
+
 
 ---
 
@@ -8,15 +19,14 @@ Leruze, Türkiye'deki tüketicilerin bilinçli harcama alışkanlıkları geliş
 
 <img src="/excalidraw.png" alt="Uygulama Şeması" width="2000" style="display: block; margin: auto;" />
 
-### 🎥 Tanıtım Videosu
-
-[Google Drive — Tanıtım Videosu](#)
+### 🎥 Uygulama Tanıtım Videosu
+ [Google Drive Tanıtım Videosu](https://drive.google.com/file/d/1QLAMFULO8IId2xQUWabCP0_HIkt9J3xb/view?usp=sharing)
 
 ---
 
-<h3>📱 Figma Görselleri</h3>
+<h3>📱 Uyuglama Görselleri</h3>
 
-<img src="/figma.png" alt="Uygulama Tasarımı" width="850" style="display: block; margin: auto;" />
+<img src="/app-image.png" alt="Uygulama Tasarımı" width="850" style="display: block; margin: auto;" />
 
 ---
 
@@ -28,7 +38,8 @@ Leruze, Türkiye'deki tüketicilerin bilinçli harcama alışkanlıkları geliş
 | Arayüz Tasarımı | Figma |
 | Durum Yönetimi | BLoC / Cubit |
 | Kimlik Doğrulama | Firebase Auth |
-| Veritabanı | Firebase Firestore · Shared Preferences |
+| Veritabanı | Firebase Firestore  |
+| AI tasarım | Sticht, Lovable, buralara sen eklersin birazdan  |
 | Yapay Zeka | Google Gemini API |
 | Grafikler | fl_chart |
 
