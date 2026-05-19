@@ -45,6 +45,10 @@ class _GuidePageState extends State<GuidePage> {
 
   double _income         = 0;
   double _targetExpenses = 0;
+  int    _yas            = 0;
+  String _medeniDurum    = '';
+  double _krediLimiti    = 0;
+  double _haricGelir     = 0;
   bool   _profileLoaded  = false;
 
   List<Goal> _pastGoals    = [];
@@ -77,13 +81,17 @@ class _GuidePageState extends State<GuidePage> {
   Future<void> _loadProfile() async {
     final data = await ProfileService.getProfile();
     if (data == null) return;
-    final income = (data['aylikGelir'] as num?)?.toDouble() ?? 0;
+    final income = (data['aylikGelir']     as num?)?.toDouble() ?? 0;
     final target = (data['ortalamaHarcama'] as num?)?.toDouble() ?? 0;
     if (mounted) {
       setState(() {
-        _income         = income;
+        _income        = income;
         _targetExpenses = target;
-        _profileLoaded  = income > 0;
+        _yas           = (data['yas']          as num?)?.toInt()    ?? 0;
+        _medeniDurum   = (data['medeniDurum']  as String?) ?? '';
+        _krediLimiti   = (data['krediLimiti']  as num?)?.toDouble() ?? 0;
+        _haricGelir    = (data['haricGelir']   as num?)?.toDouble() ?? 0;
+        _profileLoaded = income > 0;
       });
     }
   }
@@ -145,6 +153,10 @@ class _GuidePageState extends State<GuidePage> {
         monthlyIncome:         _income,
         targetMonthlyExpenses: _targetExpenses,
         actualMonthlyExpenses: actualMonthlyExpenses,
+        yas:                   _yas,
+        medeniDurum:           _medeniDurum,
+        krediLimiti:           _krediLimiti,
+        haricGelir:            _haricGelir,
       );
       if (!mounted) return;
 

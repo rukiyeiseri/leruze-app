@@ -22,7 +22,7 @@ class GoalDetailPage extends StatefulWidget {
 
 class _GoalDetailPageState extends State<GoalDetailPage> {
   double _currentIncome   = 0;
-  double _profileExpenses = 0; // ortalamaHarcama from profile (fallback)
+  double _profileExpenses = 0;
   bool   _profileLoaded   = false;
 
   @override
@@ -57,8 +57,6 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     return months;
   }
 
-  /// Actual monthly expenses: use ExpenseCubit's tracked data when available,
-  /// otherwise fall back to the profile's self-reported average.
   double _resolveMonthlyExpenses(double trackedExpenses) {
     if (trackedExpenses > 0) return trackedExpenses;
     return _profileExpenses;
@@ -66,36 +64,29 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Actual expense data from the tracker
     final expState = context.watch<ExpenseCubit>().state;
     final trackedExpenses = expState is ExpenseLoaded
         ? expState.currentMonthTotal
         : 0.0;
 
-    // Effective monthly expenses: tracked > 0 → use it, else profile average
     final effectiveExpenses =
         _profileLoaded ? _resolveMonthlyExpenses(trackedExpenses) : _profileExpenses;
 
-    // Monthly savings based on actual spending data
     final actualSavings = _profileLoaded
         ? (_currentIncome - effectiveExpenses).clamp(0.0, double.infinity)
         : widget.goal.monthlySavings;
 
-    // How much has been accumulated (elapsed months × actual savings rate)
     final accumulated = _elapsedMonths * actualSavings;
 
-    // Progress is money-based: accumulated / goal price
     final progress = widget.goal.estimatedPrice > 0
         ? (accumulated / widget.goal.estimatedPrice).clamp(0.0, 1.0)
         : 0.0;
 
-    // How many more months remain at current savings rate
     final moneyLeft = (widget.goal.estimatedPrice - accumulated).clamp(0.0, double.infinity);
     final remainingMonths = (actualSavings > 0 && widget.goal.estimatedPrice > 0)
         ? (moneyLeft / actualSavings).ceil()
         : (_originalMonths - _elapsedMonths).clamp(0, 9999);
 
-    // Updated total months at current rate (for comparison card)
     final updatedMonths = actualSavings > 0 && widget.goal.estimatedPrice > 0
         ? (widget.goal.estimatedPrice / actualSavings).ceil()
         : 0;

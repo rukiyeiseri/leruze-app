@@ -12,7 +12,6 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
@@ -25,7 +24,6 @@ class _SignUpPageState extends State<SignUpPage> {
 
   @override
   void dispose() {
-    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -39,7 +37,6 @@ class _SignUpPageState extends State<SignUpPage> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-      await AuthService.updateDisplayName(_nameController.text.trim());
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -114,15 +111,6 @@ class _SignUpPageState extends State<SignUpPage> {
                     children: [
                       _buildSectionHeader('Hesap Oluştur', colorOrange),
                       const SizedBox(height: 14),
-                      _buildTextField(
-                        controller: _nameController,
-                        label: 'Ad Soyad',
-                        icon: Icons.person_outline,
-                        validator: (v) => v!.isEmpty
-                            ? 'Lütfen adınızı ve soyadınızı giriniz'
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
                       _buildTextField(
                         controller: _emailController,
                         label: 'E-posta Adresi',

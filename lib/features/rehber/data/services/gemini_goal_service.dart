@@ -10,20 +10,36 @@ class GeminiGoalService {
     required double monthlyIncome,
     required double targetMonthlyExpenses,
     required double actualMonthlyExpenses,
+    int yas = 0,
+    String medeniDurum = '',
+    double krediLimiti = 0,
+    double haricGelir = 0,
   }) async {
     final systemPrompt = dotenv.env['GEMINI_GOAL_SYSTEM_PROMPT'] ?? '';
 
-    final actualSavings = monthlyIncome - actualMonthlyExpenses;
-    final targetSavings = monthlyIncome - targetMonthlyExpenses;
+    final totalIncome   = monthlyIncome + haricGelir;
+    final actualSavings = totalIncome - actualMonthlyExpenses;
+    final targetSavings = totalIncome - targetMonthlyExpenses;
     final isUnderBudget = actualMonthlyExpenses <= targetMonthlyExpenses;
     final budgetDiff    = (targetMonthlyExpenses - actualMonthlyExpenses).abs();
     final budgetStatus  = isUnderBudget
         ? 'Hedef harcamanın ${budgetDiff.toStringAsFixed(0)} TL ALTINDA (olumlu)'
         : 'Hedef harcamanın ${budgetDiff.toStringAsFixed(0)} TL ÜSTÜNDE (dikkat)';
 
+    final profileLines = [
+      if (yas > 0)           '- Yaş: $yas',
+      if (medeniDurum.isNotEmpty) '- Medeni Durum: $medeniDurum',
+      if (krediLimiti > 0)   '- Toplam Kredi Kartı Limiti: ${krediLimiti.toStringAsFixed(0)} TL',
+      if (haricGelir > 0)    '- Harici Gelir (kira, ek iş vb.): ${haricGelir.toStringAsFixed(0)} TL/ay',
+    ].join('\n');
+
     final prompt = '''
+KULLANICI PROFİLİ:
+${profileLines.isNotEmpty ? profileLines : '- Belirtilmemiş'}
+
 KULLANICI FİNANSAL DURUMU:
-- Aylık Net Gelir: ${monthlyIncome.toStringAsFixed(0)} TL
+- Aylık Net Maaş: ${monthlyIncome.toStringAsFixed(0)} TL
+- Toplam Aylık Gelir: ${totalIncome.toStringAsFixed(0)} TL
 - Hedef Aylık Harcama: ${targetMonthlyExpenses.toStringAsFixed(0)} TL
 - Bu Ayki Gerçek Harcama: ${actualMonthlyExpenses.toStringAsFixed(0)} TL
 - Harcama Durumu: $budgetStatus
