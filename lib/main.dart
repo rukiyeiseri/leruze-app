@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/themes/app_theme.dart';
 import 'features/boykot/logic/boycott_cubit.dart';
@@ -18,6 +19,7 @@ void main() async {
   );
   debugPrint("Firebase initialized successfully");
   await dotenv.load(fileName: '.env');
+  await MobileAds.instance.initialize();
   await initializeDateFormatting('tr_TR', null);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

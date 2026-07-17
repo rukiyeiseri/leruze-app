@@ -11,6 +11,13 @@ class GoalForm extends StatelessWidget {
   final double monthlyIncome;
   final double targetExpenses;
   final bool profileLoaded;
+  final int aiCooldownSeconds;
+  final int dailyRemaining;
+  final int dailyCap;
+  final VoidCallback? onWatchAd;
+  final int adWatchesRemaining;
+  final int adWatchDailyLimit;
+  final int adWatchCooldownSeconds;
 
   const GoalForm({
     super.key,
@@ -23,6 +30,13 @@ class GoalForm extends StatelessWidget {
     required this.monthlyIncome,
     required this.targetExpenses,
     this.profileLoaded = false,
+    this.aiCooldownSeconds = 0,
+    this.dailyRemaining = 5,
+    this.dailyCap = 5,
+    this.onWatchAd,
+    this.adWatchesRemaining = 3,
+    this.adWatchDailyLimit = 3,
+    this.adWatchCooldownSeconds = 0,
   });
 
   @override
@@ -131,15 +145,42 @@ class GoalForm extends StatelessWidget {
                 : AppColors.accent,
             bgColor: AppColors.accentLight,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          _DailyQuotaBar(
+            remaining: dailyRemaining,
+            cap: dailyCap,
+            onWatchAd: onWatchAd,
+            adWatchesRemaining: adWatchesRemaining,
+            adWatchDailyLimit: adWatchDailyLimit,
+            adWatchCooldownSeconds: adWatchCooldownSeconds,
+          ),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: onSubmit,
               icon: const Icon(Icons.auto_awesome_rounded, size: 16),
-              label: const Text('AI ile Analiz Et'),
+              label: Text(aiCooldownSeconds > 0
+                  ? 'AI ile Analiz Et ($aiCooldownSeconds sn)'
+                  : 'AI ile Analiz Et'),
             ),
           ),
+          if (aiCooldownSeconds > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.timer_outlined,
+                    size: 14, color: AppColors.hint),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'AI kontrolü sık yapılamaz: bir sonraki kontrol $aiCooldownSeconds saniye sonra yapılabilir. Hedefinizi girmeye devam edebilirsiniz.',
+                    style: const TextStyle(fontSize: 11, color: AppColors.hint),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -202,6 +243,99 @@ class _CategoryGrid extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _DailyQuotaBar extends StatelessWidget {
+  final int remaining;
+  final int cap;
+  final VoidCallback? onWatchAd;
+  final int adWatchesRemaining;
+  final int adWatchDailyLimit;
+  final int adWatchCooldownSeconds;
+
+  const _DailyQuotaBar({
+    required this.remaining,
+    required this.cap,
+    required this.onWatchAd,
+    required this.adWatchesRemaining,
+    required this.adWatchDailyLimit,
+    required this.adWatchCooldownSeconds,
+  });
+
+  String _formatHms(int totalSeconds) {
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    if (hours > 0) return '$hours sa $minutes dk';
+    if (minutes > 0) return '$minutes dk';
+    return '${totalSeconds % 60} sn';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isOut = remaining <= 0;
+    final bool adOnCooldown = adWatchCooldownSeconds > 0;
+    final bool adExhausted = adWatchesRemaining <= 0;
+    final bool canWatchAd = !adOnCooldown && !adExhausted;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isOut ? AppColors.boycottRedLight : AppColors.accentLight,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.bolt_rounded,
+                size: 18,
+                color: isOut ? AppColors.boycottRed : AppColors.accent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isOut
+                      ? 'Bugünlük AI hakkınız bitti'
+                      : 'Bugün kalan AI hakkınız: $remaining/$cap',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isOut ? AppColors.boycottRed : AppColors.secondary,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: canWatchAd ? onWatchAd : null,
+                icon: const Icon(Icons.smart_display_rounded, size: 16),
+                label: const Text('+5 için reklam izle',
+                    style: TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 26),
+            child: Text(
+              adOnCooldown
+                  ? 'Sonraki reklam hakkı ${_formatHms(adWatchCooldownSeconds)} sonra'
+                  : adExhausted
+                      ? 'Bugünkü reklam izleme hakkınız ($adWatchDailyLimit) doldu'
+                      : 'Reklam izleme hakkı: $adWatchesRemaining/$adWatchDailyLimit',
+              style: const TextStyle(fontSize: 10.5, color: AppColors.hint),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

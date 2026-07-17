@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/widgets/banner_ad_widget.dart';
 import 'core/widgets/bottom_nav_bar.dart';
 import 'core/widgets/guest_guard.dart';
 import 'features/auth/auth_service.dart';
@@ -48,9 +49,15 @@ class _MainAppState extends State<MainApp> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: _currentIndex,
-        onTap: _onTabTap,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BannerAdWidget(),
+          AppBottomNavBar(
+            currentIndex: _currentIndex,
+            onTap: _onTabTap,
+          ),
+        ],
       ),
     );
   }

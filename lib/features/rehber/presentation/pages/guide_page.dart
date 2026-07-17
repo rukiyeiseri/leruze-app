@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/services/ai_daily_quota_service.dart';
+import '../../../../core/services/ai_rate_limiter.dart';
+import '../../../../core/services/rewarded_ad_service.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/guest_guard.dart';
 import '../../../../core/widgets/main_app_bar.dart';
@@ -54,6 +58,23 @@ class _GuidePageState extends State<GuidePage> {
   List<Goal> _pastGoals    = [];
   bool       _goalsLoading = false;
 
+  static const _aiFeatureKey = 'goal_analysis';
+  int _aiCooldownSeconds = 0;
+  Timer? _cooldownTimer;
+  int _dailyRemaining = AiDailyQuotaService.dailyLimit;
+  final _rewardedAdService = RewardedAdService();
+
+  static const _adWatchFeatureKey = 'rewarded_ad_watch';
+  static const _adWatchDailyLimit = 3;
+  static const _adWatchCooldown = Duration(hours: 8); // 24h / 3 hak
+  int _adWatchesRemaining = _adWatchDailyLimit;
+  int _adWatchCooldownSeconds = 0;
+  Timer? _adCooldownTimer;
+
+  int get _dailyCap =>
+      AiDailyQuotaService.dailyLimit +
+      (_adWatchDailyLimit - _adWatchesRemaining) * 5;
+
   static const _uuid = Uuid();
 
   static const _goals = [
@@ -76,6 +97,115 @@ class _GuidePageState extends State<GuidePage> {
     super.initState();
     _loadProfile();
     _loadPastGoals();
+    _refreshCooldown();
+    _refreshDailyQuota();
+    _refreshAdWatchState();
+    _rewardedAdService.preload();
+  }
+
+  Future<void> _refreshDailyQuota() async {
+    final remaining = await AiDailyQuotaService.remaining(_aiFeatureKey);
+    if (mounted) setState(() => _dailyRemaining = remaining);
+  }
+
+  Future<void> _refreshAdWatchState() async {
+    final remaining = await AiDailyQuotaService.remaining(_adWatchFeatureKey,
+        limit: _adWatchDailyLimit);
+    final cooldownLeft = await AiRateLimiter.secondsRemaining(
+        _adWatchFeatureKey,
+        cooldown: _adWatchCooldown);
+    if (!mounted) return;
+    setState(() {
+      _adWatchesRemaining = remaining;
+      _adWatchCooldownSeconds = cooldownLeft;
+    });
+    _adCooldownTimer?.cancel();
+    if (cooldownLeft <= 0) return;
+    _adCooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _adWatchCooldownSeconds--);
+      if (_adWatchCooldownSeconds <= 0) timer.cancel();
+    });
+  }
+
+  Future<void> _watchRewardedAd() async {
+    if (_adWatchCooldownSeconds > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Reklam izleme hakkınız ${_formatHms(_adWatchCooldownSeconds)} sonra yenilenecek.'),
+          backgroundColor: AppColors.boycottRed,
+        ),
+      );
+      return;
+    }
+    if (_adWatchesRemaining <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Bugünkü reklam izleme hakkınız ($_adWatchDailyLimit) doldu.'),
+          backgroundColor: AppColors.boycottRed,
+        ),
+      );
+      return;
+    }
+
+    final earned = await _rewardedAdService.show();
+    if (!mounted) return;
+    if (earned) {
+      final remaining =
+          await AiDailyQuotaService.grantBonus(_aiFeatureKey);
+      await AiRateLimiter.recordCall(_adWatchFeatureKey);
+      final adWatchesLeft = await AiDailyQuotaService.consumeOne(
+          _adWatchFeatureKey,
+          limit: _adWatchDailyLimit);
+      if (!mounted) return;
+      setState(() => _dailyRemaining = remaining);
+      unawaited(_refreshAdWatchState());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Tebrikler! 5 ekstra AI hakkı kazandınız. Kalan reklam hakkınız: $adWatchesLeft/$_adWatchDailyLimit'),
+          backgroundColor: AppColors.ecoGreen,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Reklam gösterilemedi. Lütfen daha sonra tekrar deneyin.'),
+          backgroundColor: AppColors.boycottRed,
+        ),
+      );
+    }
+  }
+
+  String _formatHms(int totalSeconds) {
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    if (hours > 0) return '$hours sa $minutes dk';
+    final seconds = totalSeconds % 60;
+    if (minutes > 0) return '$minutes dk $seconds sn';
+    return '$seconds sn';
+  }
+
+  Future<void> _refreshCooldown() async {
+    final remaining = await AiRateLimiter.secondsRemaining(_aiFeatureKey);
+    if (!mounted) return;
+    setState(() => _aiCooldownSeconds = remaining);
+    _cooldownTimer?.cancel();
+    if (remaining <= 0) return;
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _aiCooldownSeconds--);
+      if (_aiCooldownSeconds <= 0) timer.cancel();
+    });
   }
 
   Future<void> _loadProfile() async {
@@ -107,6 +237,9 @@ class _GuidePageState extends State<GuidePage> {
   void dispose() {
     _goalCtrl.dispose();
     _scrollCtrl.dispose();
+    _cooldownTimer?.cancel();
+    _adCooldownTimer?.cancel();
+    _rewardedAdService.dispose();
     super.dispose();
   }
 
@@ -127,6 +260,34 @@ class _GuidePageState extends State<GuidePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Profilinizde aylık gelir bilgisi bulunamadı.'),
+          backgroundColor: AppColors.boycottRed,
+        ),
+      );
+      return;
+    }
+
+    final remaining = await AiRateLimiter.secondsRemaining(_aiFeatureKey);
+    if (remaining > 0) {
+      if (!mounted) return;
+      setState(() => _aiCooldownSeconds = remaining);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'AI kontrolü çok sık yapılamaz. Lütfen $remaining saniye bekleyin.'),
+          backgroundColor: AppColors.boycottRed,
+        ),
+      );
+      return;
+    }
+
+    final dailyRemaining = await AiDailyQuotaService.remaining(_aiFeatureKey);
+    if (dailyRemaining <= 0) {
+      if (!mounted) return;
+      setState(() => _dailyRemaining = dailyRemaining);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Bugünlük AI hakkınız bitti. Reklam izleyerek 5 ekstra hak kazanabilirsiniz.'),
           backgroundColor: AppColors.boycottRed,
         ),
       );
@@ -159,6 +320,11 @@ class _GuidePageState extends State<GuidePage> {
         haricGelir:            _haricGelir,
       );
       if (!mounted) return;
+
+      await AiRateLimiter.recordCall(_aiFeatureKey);
+      unawaited(_refreshCooldown());
+      final quotaLeft = await AiDailyQuotaService.consumeOne(_aiFeatureKey);
+      if (mounted) setState(() => _dailyRemaining = quotaLeft);
 
       setState(() { _aiResult = result; _aiState = _AiState.success; });
 
@@ -244,6 +410,13 @@ class _GuidePageState extends State<GuidePage> {
                         monthlyIncome:         _income,
                         targetExpenses:        _targetExpenses,
                         profileLoaded:         _profileLoaded,
+                        aiCooldownSeconds:     _aiCooldownSeconds,
+                        dailyRemaining:        _dailyRemaining,
+                        dailyCap:              _dailyCap,
+                        onWatchAd:             _watchRewardedAd,
+                        adWatchesRemaining:    _adWatchesRemaining,
+                        adWatchDailyLimit:     _adWatchDailyLimit,
+                        adWatchCooldownSeconds: _adWatchCooldownSeconds,
                       ),
                       const SizedBox(height: 16),
                       _buildAiSection(),
