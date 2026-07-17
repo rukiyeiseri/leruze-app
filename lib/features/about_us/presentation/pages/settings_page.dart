@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leruze/core/widgets/guest_guard.dart';
+import 'package:leruze/features/admin/data/admin_service.dart';
+import 'package:leruze/features/admin/presentation/pages/admin_dashboard_page.dart';
 import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/auth/login_page.dart';
 import 'package:leruze/features/harcama/logic/expense_cubit.dart';
@@ -10,8 +12,14 @@ import '../widgets/developer_card.dart';
 import '../widgets/info_card.dart';
 import '../widgets/section_title.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
 
   static const Color primary = Color(0xFF6F6DE8);
   static const Color secondary = Color(0xFF79F2FF);
@@ -19,6 +27,16 @@ class SettingsPage extends StatelessWidget {
   static const Color green = Color(0xFF008F64);
   static const Color maleColor = Color(0xFF5DA9FF);
   static const Color femaleColor = Color(0xFFFF8BC2);
+
+  bool _isAdmin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AdminService.isCurrentUserAdmin().then((value) {
+      if (mounted) setState(() => _isAdmin = value);
+    });
+  }
 
   Future<void> _logout(BuildContext context) async {
     await AuthService.signOut();
@@ -202,11 +220,25 @@ class SettingsPage extends StatelessWidget {
                 color: green,
                 title: 'Veri Koruma',
                 subtitle:
-                    '• Verileriniz Firebase altyapısında şifreli olarak saklanır.\n'
+                    '• Verileriniz güvenli sunucularda şifreli olarak saklanır.\n'
                     '• Harcama ve profil bilgileriniz yalnızca size aittir; üçüncü taraflarla paylaşılmaz.\n'
                     '• Analiz işlemleri için yalnızca anonim ve toplu veriler kullanılır.\n'
                     '• Hesabınızı sildiğinizde tüm kişisel verileriniz kalıcı olarak kaldırılır.',
               ),
+              if (_isAdmin) ...[
+                const SizedBox(height: 22),
+                const SectionTitle(title: 'Yönetici'),
+                DangerTile(
+                  icon: Icons.admin_panel_settings_rounded,
+                  title: 'Yönetici Paneli',
+                  color: primary,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const AdminDashboardPage()),
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               const SectionTitle(title: 'Hesap'),
               DangerTile(

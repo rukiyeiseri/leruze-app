@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leruze/app.dart';
+import 'package:leruze/features/admin/data/user_activity_service.dart';
 import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:leruze/features/profile/data/profile_service.dart';
@@ -50,6 +51,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     Widget destination;
     if (!AuthService.isGuest) {
+      await UserActivityService.recordActive();
       final hasProfile = await ProfileService.profileExists();
       destination = hasProfile ? const MainApp() : const UserProfileFormPage();
     } else {

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leruze/app.dart';
+import 'package:leruze/features/admin/data/user_activity_service.dart';
 import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/auth/sign_up_page.dart';
 import 'package:leruze/features/harcama/logic/expense_cubit.dart';
@@ -41,6 +42,7 @@ class _LoginPageState extends State<LoginPage> {
         _emailController.text.trim(),
         _passwordController.text,
       );
+      await UserActivityService.recordActive();
       if (!mounted) return;
       await context.read<ExpenseCubit>().loadExpenses();
       if (!mounted) return;

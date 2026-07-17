@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:leruze/features/admin/data/user_activity_service.dart';
 import 'package:leruze/features/auth/auth_service.dart';
 import 'package:leruze/features/profile/user_profile_form_page.dart';
 
@@ -37,6 +38,7 @@ class _SignUpPageState extends State<SignUpPage> {
         _emailController.text.trim(),
         _passwordController.text,
       );
+      await UserActivityService.recordSignUp();
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
