@@ -24,7 +24,7 @@ Projenin teknik mimarisinde; mobil geliştirme tarafında Flutter (Dart), backen
 
 ---
 
-<h3>📱 Uyuglama Görselleri</h3>
+<h3>📱 Uygulama Görselleri</h3>
 
 <img src="/app-image.png" alt="Uygulama Tasarımı" width="850" style="display: block; margin: auto;" />
 
@@ -39,7 +39,7 @@ Projenin teknik mimarisinde; mobil geliştirme tarafında Flutter (Dart), backen
 | Durum Yönetimi | BLoC / Cubit |
 | Kimlik Doğrulama | Firebase Auth |
 | Veritabanı | Firebase Firestore  |
-| AI tasarım | Sticht, Lovable, buralara sen eklersin birazdan  |
+| AI tasarım | Sticht, Lovable |
 | Yapay Zeka | Google Gemini API |
 | Grafikler | fl_chart |
 
